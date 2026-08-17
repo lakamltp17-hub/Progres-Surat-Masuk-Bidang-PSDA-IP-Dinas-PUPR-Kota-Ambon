@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SI-TRACK PUPR - Sistem Progres Surat Masuk Dinas PUPR Kota Ambon</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome CDN for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pupr: {
+                            blue: '#0F2C59',
+                            darkblue: '#071933',
+                            yellow: '#FFC107',
+                            gold: '#D97706',
+                            accent: '#1E40AF',
+                            light: '#EFF6FF'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Smooth Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* PUPR Subtle Pattern */
+        .pupr-pattern {
+            background-color: #0F2C59;
+            background-image: radial-gradient(#FFC107 0.75px, transparent 0.75px), radial-gradient(#FFC107 0.75px, #0F2C59 0.75px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+            opacity: 0.98;
+        }
+
+        .pulse-soft {
+            animation: pulse-animation 2s infinite;
+        }
+
+        @keyframes pulse-animation {
+            0% { box-shadow: 0 0 0 0px rgba(255, 193, 7, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 193, 7, 0); }
+            100% { box-shadow: 0 0 0 0px rgba(255, 193, 7, 0); }
+        }
+    </style>
+</head>
+<body class="h-full text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- Top Bar Header -->
+    <header class="bg-pupr-darkblue text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Logo & Title -->
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-pupr-yellow flex items-center justify-center font-bold text-pupr-blue text-xl shadow-lg border-2 border-amber-300">
+                        <!-- Emblem PUPR Emblem SVG -->
+                        <svg class="w-8 h-8 text-pupr-darkblue" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-white leading-none">SI-TRACK PSDA & IP</h1>
+                            <span class="bg-amber-400 text-pupr-darkblue text-xs font-bold px-2 py-0.5 rounded-full uppercase">Kota Ambon</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-1">Bidang Pengelolaan Sumber Daya Air & Irigasi - Dinas PUPR Kota Ambon</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Links & Live Time -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <div class="text-right border-r border-slate-700 pr-6">
+                        <span id="liveClock" class="block text-xs font-mono text-amber-300 font-semibold">17 Agustus 2026 - 14:00 WIT</span>
+                        <span class="text-[11px] text-slate-300">Status PTSP & Umum: <span class="text-emerald-400 font-medium">● Online</span></span>
+                    </div>
+                    
+                    <button onclick="openNewLetterModal()" class="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-pupr-darkblue px-4 py-2.5 rounded-xl font-bold text-sm transition-all shadow-md transform hover:-translate-y-0.5 active:translate-y-0 pulse-soft">
+                        <i class="fa-solid fa-plus-circle"></i>
+                        <span>Input Surat Baru</span>
+                    </button>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button onclick="openNewLetterModal()" class="bg-amber-500 text-pupr-darkblue p-2.5 rounded-lg font-bold text-xs">
+                        <i class="fa-solid fa-plus text-base"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <!-- Hero Section & Stats -->
+        <section class="pupr-pattern text-white pt-8 pb-16 px-4 sm:px-6 lg:px-8 border-b-4 border-amber-400">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                    <div class="max-w-2xl">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-900/80 text-amber-300 border border-amber-400/30 mb-3">
+                            <i class="fa-solid fa-water"></i> Portal Khusus Bidang PSDA & IP
+                        </span>
+                        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Monitoring Surat Masuk PSDA & IP</h2>
+                        <p class="mt-2 text-slate-200 text-sm sm:text-base leading-relaxed">
+                            Lacak status berkas permohonan Rekomtek SDA, usulan normalisasi sungai/talud, perbaikan jaringan irigasi pertanian, dan perizinan air di Kota Ambon.
+                        </p>
+                    </div>
+                    
+                    <!-- Quick Search Box Card -->
+                    <div class="bg-white/10 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-white/20 shadow-2xl min-w-[300px]">
+                        <label class="block text-xs font-semibold text-amber-300 mb-1.5 uppercase tracking-wider">Cek Cepat Nomor Agenda / Tracking ID</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="quickSearchInput" placeholder="Contoh: PSDA/2026/08/001" 
+                                class="w-full px-3.5 py-2.5 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white placeholder-slate-400 font-mono">
+                            <button onclick="performQuickSearch()" class="bg-amber-500 hover:bg-amber-400 text-pupr-darkblue font-bold px-4 py-2.5 rounded-xl transition text-sm flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-slate-300 mt-2">Ketik Nomor Agenda PSDA atau nama pengirim untuk mencari.</p>
+                    </div>
+                </div>
+
+                <!-- Stats Counters Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                    <!-- Stat 1 -->
+                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/15 hover:border-amber-400/40 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-slate-300 font-medium">Total Surat Masuk</span>
+                            <div class="w-8 h-8 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-300">
+                                <i class="fa-solid fa-inbox"></i>
+                            </div>
+                        </div>
+                        <div class="text-2xl font-bold mt-2" id="statTotal">18</div>
+                        <span class="text-[11px] text-slate-300">Bulan Ini (Agustus 2026)</span>
+                    </div>
+
+                    <!-- Stat 2 -->
+                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/15 hover:border-amber-400/40 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-amber-300 font-medium">Dalam Proses Disposisi</span>
+                            <div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-300">
+                                <i class="fa-solid fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                        <div class="text-2xl font-bold text-amber-300 mt-2" id="statProses">7</div>
+                        <span class="text-[11px] text-slate-300">Sedang ditindaklanjuti</span>
+                    </div>
+
+                    <!-- Stat 3 -->
+                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/15 hover:border-amber-400/40 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-emerald-300 font-medium">Selesai / Disetujui</span>
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-300">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                        </div>
+                        <div class="text-2xl font-bold text-emerald-400 mt-2" id="statSelesai">10</div>
+                        <span class="text-[11px] text-slate-300">Telah ditanggapi lengkap</span>
+                    </div>
+
+                    <!-- Stat 4 -->
+                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/15 hover:border-amber-400/40 transition">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-rose-300 font-medium">Perlu Revisi / Catatan</span>
+                            <div class="w-8 h-8 rounded-lg bg-rose-500/20 flex items-center justify-center text-rose-300">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                        </div>
+                        <div class="text-2xl font-bold text-rose-400 mt-2" id="statRevisi">1</div>
+                        <span class="text-[11px] text-slate-300">Memerlukan kelengkapan berkas</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Main Content Area -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
+            
+            <!-- Controls & View Selector Card -->
+            <div class="bg-white rounded-2xl shadow-xl p-4 sm:p-6 border border-slate-200">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                    
+                    <!-- View Navigation Tabs -->
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="switchTab('list')" id="tabBtnList" class="tab-btn active px-4 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 bg-pupr-blue text-white shadow">
+                            <i class="fa-solid fa-list-check"></i> Daftar Progres Surat
+                        </button>
+                        <button onclick="switchTab('workflow')" id="tabBtnWorkflow" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200">
+                            <i class="fa-solid fa-sitemap"></i> Alur Disposisi & Statistik
+                        </button>
+                        <button onclick="switchTab('faq')" id="tabBtnFaq" class="tab-btn px-4 py-2.5 rounded-xl font-bold text-sm transition flex items-center gap-2 bg-slate-100 text-slate-600 hover:bg-slate-200">
+                            <i class="fa-solid fa-circle-info"></i> Panduan Layanan
+                        </button>
+                    </div>
+
+                    <!-- Filter Controls -->
+                    <div class="flex flex-wrap sm:flex-nowrap gap-3 items-center">
+                        <div class="relative w-full sm:w-auto">
+                            <i class="fa-solid fa-filter absolute left-3 top-3 text-slate-400 text-xs"></i>
+                            <select id="statusFilter" onchange="applyFilters()" class="pl-8 pr-8 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pupr-blue w-full">
+                                <option value="ALL">Semua Status Progres</option>
+                                <option value="Verifikasi">1. Verifikasi Berkas (PTSP)</option>
+                                <option value="Disposisi Kadis">2. Disposisi Kadis PUPR</option>
+                                <option value="Penanganan Bidang">3. Penanganan Bidang Teknis</option>
+                                <option value="Selesai">4. Selesai / Surat Balasan</option>
+                                <option value="Revisi">Perlu Revisi Dokumen</option>
+                            </select>
+                        </div>
+
+                        <div class="relative w-full sm:w-auto">
+                            <i class="fa-solid fa-building-user absolute left-3 top-3 text-slate-400 text-xs"></i>
+                            <select id="bidangFilter" onchange="applyFilters()" class="pl-8 pr-8 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pupr-blue w-full">
+                                <option value="ALL">Semua Seksi PSDA & IP</option>
+                                <option value="Perencanaan">Seksi Perencanaan & Program PSDA</option>
+                                <option value="Sungai & Pesisir">Seksi Pembangunan Sungai, Pesisir & Drainase</option>
+                                <option value="Irigasi">Seksi Irigasi & Infrastruktur Pertanian</option>
+                                <option value="Perizinan & Rekomtek">Seksi Pengawasan & Perizinan Air (Rekomtek)</option>
+                                <option value="Operasi & Pemeliharaan">Seksi Operasi & Pemeliharaan (O&P)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- TAB 1: Daftar Progres Surat (Table View) -->
+                <div id="viewList" class="mt-6">
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+                        <table class="w-full text-left text-sm text-slate-600">
+                            <thead class="bg-slate-100 text-slate-700 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                                <tr>
+                                    <th class="py-3.5 px-4">No. Agenda & Tanggal</th>
+                                    <th class="py-3.5 px-4">Pengirim & Perihal</th>
+                                    <th class="py-3.5 px-4">Kategori / Bidang</th>
+                                    <th class="py-3.5 px-4 text-center">Persentase & Status Progres</th>
+                                    <th class="py-3.5 px-4">Posisi Berkas Saat Ini</th>
+                                    <th class="py-3.5 px-4 text-center">Aksi Detail</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mailTableBody" class="divide-y divide-slate-200 bg-white">
+                                <!-- Dynamic Render from JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination / Counter Info -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4 text-xs text-slate-500 font-medium">
+                        <div id="tableCounterInfo">Menampilkan 1-10 dari 18 surat masuk</div>
+                        <div class="flex gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-600 rounded-lg">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Live Update System
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Alur Disposisi & Visual Flow -->
+                <div id="viewWorkflow" class="mt-6 hidden">
+                    <div class="mb-6 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                        <h3 class="font-bold text-slate-800 text-lg flex items-center gap-2">
+                            <i class="fa-solid fa-diagram-project text-pupr-blue"></i> Standar Operasional Prosedur (SOP) Disposisi Surat PSDA & IP
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-1">Alur pergerakan dokumen fisik dan digital dari Loket PTSP hingga tindak lanjut Tim Hidrologi/Teknis Bidang PSDA & IP PUPR Kota Ambon.</p>
+
+                        <!-- Workflow Visual Steps -->
+                        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mt-6 relative">
+                            <!-- Step 1 -->
+                            <div class="bg-white p-4 rounded-xl border-2 border-blue-200 shadow-sm relative">
+                                <div class="w-8 h-8 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-xs mb-3">1</div>
+                                <h4 class="font-bold text-slate-800 text-xs">Loket PTSP / PSDA</h4>
+                                <p class="text-[11px] text-slate-500 mt-1">Penerimaan usulan/permohonan rekomtek, kelengkapan berkas & registrasi ID PSDA.</p>
+                                <span class="inline-block mt-3 text-[10px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">Est: 1-2 Jam</span>
+                            </div>
+
+                            <!-- Step 2 -->
+                            <div class="bg-white p-4 rounded-xl border-2 border-amber-200 shadow-sm relative">
+                                <div class="w-8 h-8 rounded-full bg-amber-500 text-white font-bold flex items-center justify-center text-xs mb-3">2</div>
+                                <h4 class="font-bold text-slate-800 text-xs">Disposisi Kabid PSDA</h4>
+                                <p class="text-[11px] text-slate-500 mt-1">Penelaahan Kepala Bidang PSDA & penunjukan Seksi Teknis penanggung jawab.</p>
+                                <span class="inline-block mt-3 text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">Est: 1 Hari Kerja</span>
+                            </div>
+
+                            <!-- Step 3 -->
+                            <div class="bg-white p-4 rounded-xl border-2 border-purple-200 shadow-sm relative">
+                                <div class="w-8 h-8 rounded-full bg-purple-600 text-white font-bold flex items-center justify-center text-xs mb-3">3</div>
+                                <h4 class="font-bold text-slate-800 text-xs">Kajian & Tim Rekomtek</h4>
+                                <p class="text-[11px] text-slate-500 mt-1">Kajian hidrologi, analisa debit air, dan evaluasi sepadan sungai/pesisir.</p>
+                                <span class="inline-block mt-3 text-[10px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded">Est: 2 Hari Kerja</span>
+                            </div>
+
+                            <!-- Step 4 -->
+                            <div class="bg-white p-4 rounded-xl border-2 border-indigo-200 shadow-sm relative">
+                                <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-xs mb-3">4</div>
+                                <h4 class="font-bold text-slate-800 text-xs">Survei Lapangan / DED</h4>
+                                <p class="text-[11px] text-slate-500 mt-1">Pengukuran topografi sungai/talud, survei jaringan irigasi, atau pengecekan intake.</p>
+                                <span class="inline-block mt-3 text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">Est: 2-4 Hari Kerja</span>
+                            </div>
+
+                            <!-- Step 5 -->
+                            <div class="bg-white p-4 rounded-xl border-2 border-emerald-200 shadow-sm relative">
+                                <div class="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-xs mb-3">5</div>
+                                <h4 class="font-bold text-slate-800 text-xs">Surat Rekomtek / Balasan</h4>
+                                <p class="text-[11px] text-slate-500 mt-1">Penerbitan Surat Rekomtek SDA resmi / Penetapan Program Fisik PSDA.</p>
+                                <span class="inline-block mt-3 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Final Output</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Bar Chart Visual -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                            <h4 class="font-bold text-slate-800 text-sm mb-4 flex items-center justify-between">
+                                <span>Distribusi Surat Masuk Bidang PSDA & IP</span>
+                                <span class="text-xs text-slate-400 font-normal">Agustus 2026</span>
+                            </h4>
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1">
+                                        <span>Normalisasi Sungai & Penguatan Talud</span>
+                                        <span class="text-pupr-blue">40% (7 Surat)</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2.5">
+                                        <div class="bg-pupr-blue h-2.5 rounded-full" style="width: 40%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1">
+                                        <span>Rekomendasi Teknis (Rekomtek) SDA</span>
+                                        <span class="text-amber-500">25% (4 Surat)</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2.5">
+                                        <div class="bg-amber-500 h-2.5 rounded-full" style="width: 25%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1">
+                                        <span>Irigasi & Infrastruktur Pertanian</span>
+                                        <span class="text-emerald-500">20% (3 Surat)</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2.5">
+                                        <div class="bg-emerald-500 h-2.5 rounded-full" style="width: 20%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1">
+                                        <span>Tanggap Darurat Banjir & O&P</span>
+                                        <span class="text-sky-500">15% (2 Surat)</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2.5">
+                                        <div class="bg-sky-500 h-2.5 rounded-full" style="width: 15%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Info Unit Work Kontak -->
+                        <div class="bg-gradient-to-br from-pupr-blue to-pupr-darkblue p-5 rounded-xl text-white flex flex-col justify-between">
+                            <div>
+                                <span class="bg-amber-400 text-pupr-darkblue text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider">Layanan Khusus PSDA & IP</span>
+                                <h4 class="text-lg font-extrabold mt-3">Konsultasi Rekomtek & Permohonan Sungai?</h4>
+                                <p class="text-xs text-slate-200 mt-2 leading-relaxed">
+                                    Untuk konsultasi teknis batas sepadan sungai, izin pengambilan air tanah/permukaan, atau permohonan irigasi pertanian Kota Ambon, hubungi Seksi Rekomtek PSDA.
+                                </p>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-white/20 grid grid-cols-2 gap-3 text-xs">
+                                <div>
+                                    <span class="text-slate-300 text-[10px] block">Ruang Layanan:</span>
+                                    <span class="font-semibold text-amber-300">Gedung PSDA Lt. 2 PUPR Ambon</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-300 text-[10px] block">Hotline Tim PSDA:</span>
+                                    <span class="font-semibold text-amber-300">+62 812-4500-PSDA</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: FAQ & Informasi -->
+                <div id="viewFaq" class="mt-6 hidden">
+                    <div class="space-y-4 max-w-4xl mx-auto">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <i class="fa-circle-question text-amber-500"></i> Apa saja kriteria permohonan Rekomendasi Teknis (Rekomtek) PSDA?
+                            </h4>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                Rekomtek PSDA dibutuhkan untuk pemanfaatan sepadan sungai, penyeberangan pipa/kabel di atas/bawah sungai, pengambilan air permukaan untuk industri, serta pembangunan tanggul/pelindung pantai mandiri.
+                            </p>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <i class="fa-circle-question text-amber-500"></i> Bagaimana prosedur usulan perbaikan irigasi pertanian & normalisasi sungai?
+                            </h4>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                Surat usulan dari Kelurahan/Negeri/Kelompok Tani diverifikasi awal oleh Tim PSDA. Selanjutnya tim akan menjadwalkan survei pengukuran debit dan koordinat lokasi sebelum dimasukkan ke dalam Rencana Kerja Teknis PSDA.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 mt-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 text-center sm:flex sm:justify-between sm:text-left text-xs">
+            <div>
+                <p class="font-bold text-slate-200">Dinas Pekerjaan Umum dan Penataan Ruang (PUPR) Kota Ambon</p>
+                <p class="mt-1 text-slate-400">Pemerintah Kota Ambon, Provinsi Maluku &copy; 2026. All rights reserved.</p>
+            </div>
+            <div class="mt-4 sm:mt-0 flex justify-center sm:justify-end gap-4 text-slate-300 font-medium">
+                <a href="#" class="hover:text-amber-400">Website Utama Pemkot</a>
+                <span>•</span>
+                <a href="#" class="hover:text-amber-400">Portal PPID</a>
+                <span>•</span>
+                <a href="#" class="hover:text-amber-400">SIMBG Ambon</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL: Input Surat Masuk Baru -->
+    <div id="newLetterModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200">
+            <!-- Modal Header -->
+            <div class="bg-pupr-blue text-white px-6 py-4 rounded-t-2xl flex items-center justify-between sticky top-0 z-10">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-file-circle-plus text-amber-400 text-lg"></i>
+                    <h3 class="font-bold text-base">Registrasi Surat Masuk Baru</h3>
+                </div>
+                <button onclick="closeNewLetterModal()" class="text-slate-300 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form -->
+            <form id="addLetterForm" onsubmit="handleFormSubmit(event)" class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Surat Asal <span class="text-rose-500">*</span></label>
+                        <input type="text" id="formNoSurat" required placeholder="Contoh: 005/124/PM-Batugajah/2026" 
+                            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-pupr-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Surat <span class="text-rose-500">*</span></label>
+                        <input type="date" id="formTglSurat" required 
+                            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-pupr-blue focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Instansi / Pemohon <span class="text-rose-500">*</span></label>
+                        <input type="text" id="formPengirim" required placeholder="Contoh: Kelompok Tani Passo / PT. Water Maluku" 
+                            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-pupr-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Seksi / Sub-Unit PSDA & IP <span class="text-rose-500">*</span></label>
+                        <select id="formBidang" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-pupr-blue focus:outline-none">
+                            <option value="Perencanaan">Seksi Perencanaan & Program PSDA</option>
+                            <option value="Sungai & Pesisir">Seksi Pembangunan Sungai, Pesisir & Drainase</option>
+                            <option value="Irigasi">Seksi Irigasi & Infrastruktur Pertanian</option>
+                            <option value="Perizinan & Rekomtek">Seksi Pengawasan & Perizinan Air (Rekomtek)</option>
+                            <option value="Operasi & Pemeliharaan">Seksi Operasi & Pemeliharaan (O&P)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori / Jenis Permohonan <span class="text-rose-500">*</span></label>
+                    <select id="formKategori" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-pupr-blue focus:outline-none">
+                        <option value="Rekomtek SDA">Rekomendasi Teknis (Rekomtek) Sepadan Sungai / Pesisir</option>
+                        <option value="Normalisasi Sungai & Talud">Usulan Normalisasi Sungai & Penguatan Talud</option>
+                        <option value="Irigasi Pertanian">Permohonan Perbaikan Jaringan Irigasi Pertanian</option>
+                        <option value="Pengaduan Banjir & Luapan">Pengaduan Banjir, Genangan & Kerusakan Dam</option>
+                        <option value="Perizinan Pengusahaan Air">Izin Pengusahaan / Pengambilan Air Tanah/Permukaan</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Perihal / Ringkasan Usulan PSDA <span class="text-rose-500">*</span></label>
+                    <textarea id="formPerihal" rows="3" required placeholder="Jelaskan ringkas perihal usulan normalisasi, perizinan air, atau perbaikan irigasi..." 
+                        class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-pupr-blue focus:outline-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Simulasi Lampiran Berkas (PDF/JPG)</label>
+                    <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center bg-slate-50 hover:bg-slate-100 transition cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-up text-slate-400 text-2xl mb-1"></i>
+                        <p class="text-xs text-slate-600 font-medium">Klik atau seret file dokumen surat ke sini</p>
+                        <span class="text-[10px] text-slate-400">Format PDF, JPG, PNG (Maks. 5MB)</span>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 flex justify-end gap-3">
+                    <button type="button" onclick="closeNewLetterModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-pupr-darkblue shadow">Simpan & Generasi Agenda ID</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Detail Histori & Tracking Timeline -->
+    <div id="detailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-slate-200">
+            <!-- Modal Header -->
+            <div id="detailModalHeader" class="bg-pupr-blue text-white px-6 py-4 rounded-t-2xl flex items-center justify-between sticky top-0 z-10">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-amber-300 bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-400/30" id="detailModalAgenda">PUPR/2026/08/001</span>
+                    <h3 class="font-bold text-base mt-1" id="detailModalPengirim">Nama Pengirim Surat</h3>
+                </div>
+                <button onclick="closeDetailModal()" class="text-slate-300 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body Content -->
+            <div class="p-6 space-y-6">
+                
+                <!-- Quick Summary Box -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                    <div>
+                        <span class="text-slate-400 text-[10px] block">Nomor Surat Pengirim:</span>
+                        <span class="font-bold text-slate-800" id="detailNoSurat">-</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 text-[10px] block">Kategori & Bidang:</span>
+                        <span class="font-bold text-slate-800" id="detailBidang">-</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 text-[10px] block">Status Progres Aktual:</span>
+                        <span class="font-bold text-emerald-600" id="detailStatusBadge">-</span>
+                    </div>
+                </div>
+
+                <!-- Perihal Full -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase text-slate-400 tracking-wider">Perihal / Deskripsi Berkas:</h4>
+                    <p class="text-sm font-medium text-slate-800 mt-1 bg-amber-50/50 p-3 rounded-xl border border-amber-200/60" id="detailPerihal">-</p>
+                </div>
+
+                <!-- Timeline Audit Trail -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase text-slate-400 tracking-wider mb-4">Riwayat Disposisi & Pergerakan Dokumen:</h4>
+                    <div class="relative border-l-2 border-slate-200 ml-4 space-y-6" id="detailTimeline">
+                        <!-- Dynamic Timeline Nodes inserted via JS -->
+                    </div>
+                </div>
+
+                <!-- Disposisi Note Box -->
+                <div class="bg-blue-50/60 border border-blue-200 p-4 rounded-xl">
+                    <h5 class="text-xs font-bold text-pupr-blue flex items-center gap-1.5">
+                        <i class="fa-solid fa-quote-left"></i> Catatan Disposisi Kepala Dinas PUPR:
+                    </h5>
+                    <p class="text-xs text-slate-700 italic mt-1.5" id="detailCatatanKadis">"Segera koordinasikan dengan tim teknis lapang untuk survei dan susun jawaban resmi."</p>
+                </div>
+
+                <!-- Actions Button Footer -->
+                <div class="pt-4 border-t border-slate-200 flex flex-wrap justify-between items-center gap-3">
+                    <span class="text-[11px] text-slate-400 italic">Diperbarui secara realtime oleh PTSP PUPR Ambon</span>
+                    <div class="flex gap-2">
+                        <button onclick="printReceipt()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white flex items-center gap-2">
+                            <i class="fa-solid fa-print"></i> Cetak Tanda Terima Tracking
+                        </button>
+                        <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">Tutup</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 flex items-center gap-3 text-xs font-semibold">
+            <i class="fa-solid fa-circle-check text-emerald-400 text-lg" id="toastIcon"></i>
+            <span id="toastMessage">Pesan Notifikasi</span>
+        </div>
+    </div>
+
+    <script>
+        // Data Sample Realistic Surat Masuk Khusus Bidang PSDA & IP Dinas PUPR Kota Ambon
+        let mailData = [
+            {
+                id: "PSDA/2026/08/001",
+                noSurat: "005/214/PM-Batugajah/2026",
+                tglMasuk: "15 Ags 2026",
+                pengirim: "Pemerintah Negeri Batu Gajah",
+                kategori: "Normalisasi Sungai & Talud",
+                bidang: "Sungai & Pesisir",
+                perihal: "Usulan Normalisasi & Penguatan Talud Sungai Batu Gajah Pencegahan Luapan Banjir Musim Hujan.",
+                progress: 75,
+                status: "Penanganan Bidang",
+                posisi: "Tim Teknis Seksi Pembangunan Sungai (Proses Survei & Pengukuran Hidrologi)",
+                catatanKadis: "Lakukan survei debit air dan hitung estimasi kebutuhan retaining wall.",
+                timeline: [
+                    { time: "15 Ags 2026 - 08:30 WIT", title: "Diterima PTSP PUPR", desc: "Dokumen permohonan diserahkan ke Sekretariat PSDA." },
+                    { time: "15 Ags 2026 - 11:15 WIT", title: "Disposisi Kadis & Kabid PSDA", desc: "Diteruskan ke Seksi Pembangunan Sungai & Pesisir." },
+                    { time: "16 Ags 2026 - 09:00 WIT", title: "Survei Lapangan", desc: "Penetapan tim ukur topografi & pemetaan titik banjir." }
+                ]
+            },
+            {
+                id: "PSDA/2026/08/002",
+                noSurat: "800/104/PT-MWI/VIII/2026",
+                tglMasuk: "14 Ags 2026",
+                pengirim: "PT. Maluku Water Industry",
+                kategori: "Perizinan Pengusahaan Air",
+                bidang: "Perizinan & Rekomtek",
+                perihal: "Permohonan Rekomendasi Teknis (Rekomtek) Pengambilan & Pemanfaatan Air Surface Kawasan Industri Passo.",
+                progress: 100,
+                status: "Selesai",
+                posisi: "Selesai (Surat Rekomtek SDA Terbit & Ditandatangani)",
+                catatanKadis: "Disetujui sesuai dengan Neraca Air & RTRW Kota Ambon 2024-2034.",
+                timeline: [
+                    { time: "14 Ags 2026 - 09:10 WIT", title: "Diterima PTSP", desc: "Berkas studi kelayakan air lengkap." },
+                    { time: "14 Ags 2026 - 14:00 WIT", title: "Kajian Tim Rekomtek PSDA", desc: "Pemeriksaan debit intake & dampak ekologis." },
+                    { time: "16 Ags 2026 - 10:30 WIT", title: "Penerbitan Rekomtek", desc: "Surat Rekomendasi Teknis diterbitkan resmi." }
+                ]
+            },
+            {
+                id: "PSDA/2026/08/003",
+                noSurat: "045/99/Kel-Passo/2026",
+                tglMasuk: "16 Ags 2026",
+                pengirim: "Kelompok Tani Suka Maju Passo",
+                kategori: "Irigasi Pertanian",
+                bidang: "Irigasi",
+                perihal: "Permohonan Perbaikan Saluran Irigasi Primair & Sekunder Lahan Pertanian Sayur Kelurahan Passo.",
+                progress: 50,
+                status: "Disposisi Kadis",
+                posisi: "Meja Kabid PSDA (Penelaahan Anggaran Pemeliharaan Irigasi)",
+                catatanKadis: "Koordinasikan dengan Dinas Pertanian dan Seksi Irigasi PSDA.",
+                timeline: [
+                    { time: "16 Ags 2026 - 10:00 WIT", title: "Registrasi Surat Masuk", desc: "Diinput Petugas Loket PSDA." },
+                    { time: "16 Ags 2026 - 13:45 WIT", title: "Verifikasi Berkas", desc: "Diteruskan ke Kepala Bidang PSDA & IP." }
+                ]
+            },
+            {
+                id: "PSDA/2026/08/004",
+                noSurat: "120/08/RT-03/Waihaong/2026",
+                tglMasuk: "12 Ags 2026",
+                pengirim: "Warga RT 03/RW 02 Waihaong",
+                kategori: "Pengaduan Banjir & Luapan",
+                bidang: "Operasi & Pemeliharaan",
+                perihal: "Laporan Penyumbatan Saluran Outlet Pantai & Kerusakan Pintu Air Waihaong.",
+                progress: 25,
+                status: "Revisi",
+                posisi: "PTSP PSDA (Menunggu Lampiran Foto Kondisi Eksisting Pintu Air)",
+                catatanKadis: "Minta pelapor melengkapi foto kerusakan spesifik pintu air.",
+                timeline: [
+                    { time: "12 Ags 2026 - 11:20 WIT", title: "Diterima PTSP", desc: "Dokumen surat fisik diterima." },
+                    { time: "13 Ags 2026 - 09:15 WIT", title: "Verifikasi Kelengkapan", desc: "Memerlukan bukti dokumentasi kerusakan fisik." }
+                ]
+            },
+            {
+                id: "PSDA/2026/08/005",
+                noSurat: "005/331/Pem-Laha/2026",
+                tglMasuk: "17 Ags 2026",
+                pengirim: "Pemerintah Negeri Laha",
+                kategori: "Normalisasi Sungai & Talud",
+                bidang: "Sungai & Pesisir",
+                perihal: "Permohonan Pembangunan Tanggul Penahan Abrasi Pantai & Pengaman Pesisir Bandara Pattimura.",
+                progress: 75,
+                status: "Penanganan Bidang",
+                posisi: "Seksi Pembangunan Pesisir (Penyusunan Desain & DED Pengaman Pesisir)",
+                catatanKadis: "Koordinasi dengan BWS Maluku untuk pembagian kewenangan.",
+                timeline: [
+                    { time: "17 Ags 2026 - 08:00 WIT", title: "Diterima PTSP", desc: "Surat usulan prioritas desa." },
+                    { time: "17 Ags 2026 - 10:15 WIT", title: "Disposisi Kabid PSDA", desc: "Masuk prioritas perencanaan fisik TA 2027." }
+                ]
+            }
+        ];
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMailTable(mailData);
+            updateStatsCounters();
+            startClock();
+        });
+
+        // Live Clock Tracker
+        function startClock() {
+            const clockEl = document.getElementById('liveClock');
+            setInterval(() => {
+                const now = new Date();
+                const options = { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+                clockEl.textContent = now.toLocaleDateString('id-ID', options) + ' WIT';
+            }, 1000);
+        }
+
+        // Render Table Data
+        function renderMailTable(data) {
+            const tbody = document.getElementById('mailTableBody');
+            tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400">
+                            <i class="fa-solid fa-folder-open text-3xl mb-2"></i>
+                            <p class="text-xs">Tidak ditemukan data surat masuk yang sesuai filter.</p>
+                        </td>
+                    </tr>
+                `;
+                document.getElementById('tableCounterInfo').textContent = "Menampilkan 0 surat";
+                return;
+            }
+
+            data.forEach(item => {
+                let badgeClass = "bg-blue-100 text-blue-800 border-blue-200";
+                let progressBg = "bg-blue-600";
+                
+                if (item.status === 'Selesai') {
+                    badgeClass = "bg-emerald-100 text-emerald-800 border-emerald-200";
+                    progressBg = "bg-emerald-500";
+                } else if (item.status === 'Disposisi Kadis' || item.status === 'Penanganan Bidang') {
+                    badgeClass = "bg-amber-100 text-amber-800 border-amber-200";
+                    progressBg = "bg-amber-500";
+                } else if (item.status === 'Revisi') {
+                    badgeClass = "bg-rose-100 text-rose-800 border-rose-200";
+                    progressBg = "bg-rose-500";
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition border-b border-slate-100";
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4">
+                        <span class="font-mono text-xs font-bold text-pupr-blue block">${item.id}</span>
+                        <span class="text-[11px] text-slate-400"><i class="fa-regular fa-calendar"></i> ${item.tglMasuk}</span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-slate-800 text-xs">${item.pengirim}</div>
+                        <div class="text-[11px] text-slate-500 line-clamp-1 max-w-xs" title="${item.perihal}">${item.perihal}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-block bg-slate-100 text-slate-700 text-[10px] font-semibold px-2.5 py-1 rounded-lg border border-slate-200">${item.bidang}</span>
+                        <div class="text-[10px] text-slate-400 mt-0.5">${item.kategori}</div>
+                    </td>
+                    <td class="py-3.5 px-4 text-center min-w-[140px]">
+                        <div class="flex items-center justify-between text-[10px] font-bold text-slate-600 mb-1">
+                            <span>${item.progress}%</span>
+                            <span class="text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded border ${badgeClass}">${item.status}</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                            <div class="${progressBg} h-1.5 rounded-full transition-all duration-500" style="width: ${item.progress}%"></div>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 max-w-xs">
+                        <span class="text-xs text-slate-700 font-medium line-clamp-2">
+                            <i class="fa-solid fa-location-dot text-amber-500 text-[10px] mr-1"></i> ${item.posisi}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-center">
+                        <button onclick="openDetailModal('${item.id}')" class="inline-flex items-center gap-1 bg-pupr-blue hover:bg-pupr-darkblue text-white text-xs px-3 py-1.5 rounded-lg font-bold transition shadow-sm">
+                            <i class="fa-solid fa-eye"></i> Detail
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('tableCounterInfo').textContent = `Menampilkan ${data.length} dari ${mailData.length} total surat masuk`;
+        }
+
+        // Apply Filters (Search, Status, Bidang)
+        function applyFilters() {
+            const statusVal = document.getElementById('statusFilter').value;
+            const bidangVal = document.getElementById('bidangFilter').value;
+            const query = document.getElementById('quickSearchInput').value.toLowerCase().trim();
+
+            let filtered = mailData.filter(item => {
+                let matchStatus = (statusVal === 'ALL') || (item.status === statusVal) || (statusVal === 'Penanganan Bidang' && item.status.includes('Bidang'));
+                let matchBidang = (bidangVal === 'ALL') || (item.bidang.toLowerCase().includes(bidangVal.toLowerCase()));
+                let matchSearch = (query === '') || 
+                    (item.id.toLowerCase().includes(query)) || 
+                    (item.pengirim.toLowerCase().includes(query)) ||
+                    (item.perihal.toLowerCase().includes(query)) ||
+                    (item.noSurat.toLowerCase().includes(query));
+
+                return matchStatus && matchBidang && matchSearch;
+            });
+
+            renderMailTable(filtered);
+        }
+
+        // Quick Search Bar Handler
+        function performQuickSearch() {
+            applyFilters();
+            showToast("Melakukan pencarian berkas...");
+        }
+
+        // Update Counter Cards
+        function updateStatsCounters() {
+            document.getElementById('statTotal').textContent = mailData.length;
+            document.getElementById('statProses').textContent = mailData.filter(d => d.status !== 'Selesai' && d.status !== 'Revisi').length;
+            document.getElementById('statSelesai').textContent = mailData.filter(d => d.status === 'Selesai').length;
+            document.getElementById('statRevisi').textContent = mailData.filter(d => d.status === 'Revisi').length;
+        }
+
+        // Tab Switcher
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-pupr-blue', 'text-white', 'shadow');
+                btn.classList.add('bg-slate-100', 'text-slate-600');
+            });
+
+            document.getElementById('viewList').classList.add('hidden');
+            document.getElementById('viewWorkflow').classList.add('hidden');
+            document.getElementById('viewFaq').classList.add('hidden');
+
+            if (tabName === 'list') {
+                document.getElementById('tabBtnList').classList.add('bg-pupr-blue', 'text-white', 'shadow');
+                document.getElementById('tabBtnList').classList.remove('bg-slate-100', 'text-slate-600');
+                document.getElementById('viewList').classList.remove('hidden');
+            } else if (tabName === 'workflow') {
+                document.getElementById('tabBtnWorkflow').classList.add('bg-pupr-blue', 'text-white', 'shadow');
+                document.getElementById('tabBtnWorkflow').classList.remove('bg-slate-100', 'text-slate-600');
+                document.getElementById('viewWorkflow').classList.remove('hidden');
+            } else if (tabName === 'faq') {
+                document.getElementById('tabBtnFaq').classList.add('bg-pupr-blue', 'text-white', 'shadow');
+                document.getElementById('tabBtnFaq').classList.remove('bg-slate-100', 'text-slate-600');
+                document.getElementById('viewFaq').classList.remove('hidden');
+            }
+        }
+
+        // Detail Tracking Modal
+        let activeDetailItem = null;
+
+        function openDetailModal(id) {
+            const item = mailData.find(d => d.id === id);
+            if (!item) return;
+
+            activeDetailItem = item;
+
+            document.getElementById('detailModalAgenda').textContent = item.id;
+            document.getElementById('detailModalPengirim').textContent = item.pengirim;
+            document.getElementById('detailNoSurat').textContent = item.noSurat;
+            document.getElementById('detailBidang').textContent = item.bidang + ' (' + item.kategori + ')';
+            document.getElementById('detailStatusBadge').textContent = item.status + ' (' + item.progress + '%)';
+            document.getElementById('detailPerihal').textContent = item.perihal;
+            document.getElementById('detailCatatanKadis').textContent = `"${item.catatanKadis}"`;
+
+            // Timeline Node Construction
+            const timelineContainer = document.getElementById('detailTimeline');
+            timelineContainer.innerHTML = '';
+
+            item.timeline.forEach((tl, index) => {
+                const node = document.createElement('div');
+                node.className = "relative pl-6";
+                node.innerHTML = `
+                    <div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-pupr-blue border-2 border-white shadow"></div>
+                    <span class="text-[10px] font-mono font-bold text-amber-600 block">${tl.time}</span>
+                    <h5 class="text-xs font-bold text-slate-800 mt-0.5">${tl.title}</h5>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed">${tl.desc}</p>
+                `;
+                timelineContainer.appendChild(node);
+            });
+
+            document.getElementById('detailModal').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+
+        // Print Tanda Terima Tracking
+        function printReceipt() {
+            if (!activeDetailItem) return;
+            const printContent = `
+                =======================================================
+                TANDA TERIMA TRACKING DISPOSISI SURAT MASUK
+                DINAS PEKERJAAN UMUM DAN PENATAAN RUANG KOTA AMBON
+                =======================================================
+                Tracking ID    : ${activeDetailItem.id}
+                No. Asal Surat : ${activeDetailItem.noSurat}
+                Pengirim       : ${activeDetailItem.pengirim}
+                Tanggal Masuk  : ${activeDetailItem.tglMasuk}
+                Kategori       : ${activeDetailItem.kategori} (${activeDetailItem.bidang})
+                Status Terbaru : ${activeDetailItem.status} (${activeDetailItem.progress}%)
+                Posisi Berkas  : ${activeDetailItem.posisi}
+                Catatan Dinas  : ${activeDetailItem.catatanKadis}
+                =======================================================
+                Dicetak Otomatis melalui Sistem SI-TRACK PUPR Kota Ambon
+                Waktu Cetak: ${new Date().toLocaleString('id-ID')}
+            `;
+
+            // Simulate Print Window
+            const printWindow = window.open('', '', 'height=500,width=600');
+            printWindow.document.write('<pre style="font-family: monospace; font-size: 12px; padding: 20px;">' + printContent + '</pre>');
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // New Letter Registration Modal Controls
+        function openNewLetterModal() {
+            // Set default date today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('formTglSurat').value = today;
+            document.getElementById('newLetterModal').classList.remove('hidden');
+        }
+
+        function closeNewLetterModal() {
+            document.getElementById('newLetterModal').classList.add('hidden');
+            document.getElementById('addLetterForm').reset();
+        }
+
+        // Handle Form Submit (Simulasi Input Baru)
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const noSurat = document.getElementById('formNoSurat').value;
+            const pengirim = document.getElementById('formPengirim').value;
+            const bidang = document.getElementById('formBidang').value;
+            const kategori = document.getElementById('formKategori').value;
+            const perihal = document.getElementById('formPerihal').value;
+
+            // Generate Agenda ID khusus PSDA
+            const newIndex = String(mailData.length + 1).padStart(3, '0');
+            const newId = `PSDA/2026/08/${newIndex}`;
+
+            const newLetter = {
+                id: newId,
+                noSurat: noSurat,
+                tglMasuk: "Hari Ini, " + new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'}) + " WIT",
+                pengirim: pengirim,
+                kategori: kategori,
+                bidang: bidang,
+                perihal: perihal,
+                progress: 25,
+                status: "Verifikasi",
+                posisi: "PTSP Pelayanan PSDA (Pemeriksaan Kelengkapan Berkas)",
+                catatanKadis: "Berkas baru diinput, menunggu disposisi Kepala Bidang PSDA & IP.",
+                timeline: [
+                    { time: "Hari Ini - " + new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'}) + " WIT", title: "Registrasi Surat Masuk Baru", desc: "Berhasil diinput via portal SI-TRACK PSDA & IP Kota Ambon." }
+                ]
+            };
+
+            // Insert at top of list
+            mailData.unshift(newLetter);
+
+            // Re-render
+            updateStatsCounters();
+            applyFilters();
+            closeNewLetterModal();
+
+            showToast(`Surat Masuk PSDA berhasil diregistrasi dengan Tracking ID: ${newId}`);
+        }
+
+        // Toast Helper
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('hidden');
+
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
